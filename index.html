@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LigenVereint</title>
+
+<style>
+
+* { box-sizing: border-box; }
+
+body {
+
+  margin: 0;
+
+  font-family: Arial, sans-serif;
+
+  background: #101713;
+
+  color: white;
+
+}
+
+header {
+
+  background: #19251e;
+
+  padding: 22px;
+
+  border-bottom: 1px solid #304537;
+
+}
+
+.logo {
+
+  font-size: 27px;
+
+  font-weight: bold;
+
+  color: #55df91;
+
+}
+
+nav {
+
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 15px;
+
+  background: #19251e;
+
+}
+
+button {
+
+  background: #29382f;
+
+  color: white;
+
+  border: 0;
+
+  padding: 12px 16px;
+
+  border-radius: 9px;
+
+  cursor: pointer;
+
+}
+
+button:hover { background: #267849; }
+
+main {
+
+  padding: 20px;
+
+  max-width: 1000px;
+
+  margin: auto;
+
+}
+
+h1 { font-size: 28px; }
+
+h2 { color: #55df91; }
+
+.card {
+
+  background: #1b2820;
+
+  padding: 18px;
+
+  border-radius: 13px;
+
+  margin: 15px 0;
+
+  border: 1px solid #304537;
+
+}
+
+.stat {
+
+  display: inline-block;
+
+  background: #26372c;
+
+  padding: 15px;
+
+  margin: 5px;
+
+  border-radius: 10px;
+
+}
+
+table { width: 100%; border-collapse: collapse; }
+
+th, td {
+
+  padding: 12px 8px;
+
+  text-align: left;
+
+  border-bottom: 1px solid #35443a;
+
+}
+
+th { color: #55df91; }
+
+.green { color: #55df91; }
+
+.page { display: none; }
+
+.page.active { display: block; }
+
+footer {
+
+  text-align: center;
+
+  color: #8da394;
+
+  padding: 30px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">⚽ LigenVereint</div>
+
+  <p>Deine Welt. Deine Liga. Dein Fußball.</p>
+
+</header>
+
+<nav>
+
+  <button onclick="showPage('start')">Startseite</button>
+
+  <button onclick="showPage('ligen')">Ligen</button>
+
+  <button onclick="showPage('manager')">Mein Manager</button>
+
+  <button onclick="showPage('markt')">Transfermarkt</button>
+
+  <button onclick="showPage('rangliste')">Rangliste</button>
+
+</nav>
+
+<main>
+
+<section id="start" class="page active">
+
+  <h1>Willkommen bei LigenVereint!</h1>
+
+  <p>Baue dein eigenes Fußball-Managerteam auf und werde Meister.</p>
+
+  <div class="card">
+
+    <h2>Dein Überblick</h2>
+
+    <div class="stat">💰 Budget<br><b>50.000.000 €</b></div>
+
+    <div class="stat">👥 Spieler<br><b>0 / 25</b></div>
+
+    <div class="stat">⭐ Punkte<br><b>0</b></div>
+
+  </div>
+
+  <div class="card">
+
+    <h2>Deine Fußballwelt</h2>
+
+    <p>Entdecke Ligen, Vereine und Spieler.</p>
+
+    <p class="green">Dein Weg zur Meisterschaft beginnt hier!</p>
+
+  </div>
+
+</section>
+
+<section id="ligen" class="page">
+
+  <h1>Meine Ligen</h1>
+
+  <div class="card">
+
+    <h2>Ligabereich</h2>
+
+    <p>Hier werden später alle Ligen und Tabellen angezeigt.</p>
+
+    <p>Mit Aufstieg und Abstieg.</p>
+
+  </div>
+
+</section>
+
+<section id="manager" class="page">
+
+  <h1>Mein Manager</h1>
+
+  <div class="card">
+
+    <h2>Dein Team</h2>
+
+    <p>Budget: <b>50.000.000 €</b></p>
+
+    <p>Spieler: <b>0 / 25</b></p>
+
+    <p>Aufstellung: <b>0 / 11</b></p>
+
+    <p>Hier entsteht dein eigener Fußballkader.</p>
+
+  </div>
+
+</section>
+
+<section id="markt" class="page">
+
+  <h1>Transfermarkt</h1>
+
+  <div class="card">
+
+    <h2>Spielersuche</h2>
+
+    <p>Hier kannst du später Spieler kaufen und verkaufen.</p>
+
+  </div>
+
+</section>
+
+<section id="rangliste" class="page">
+
+  <h1>Globale Rangliste</h1>
+
+  <div class="card">
+
+    <h2>Manager-Rangliste</h2>
+
+    <p>Hier werden später alle Managerteams nach Punkten sortiert.</p>
+
+  </div>
+
+</section>
+
+</main>
+
+<footer>LigenVereint © 2026</footer>
+
+<script>
+
+function showPage(id) {
+
+  document.querySelectorAll('.page').forEach(
+
+    page => page.classList.remove('active')
+
+  );
+
+  document.getElementById(id).classList.add('active');
+
+  window.scrollTo(0, 0);
+
+}
+
+</script>
+
+</body>
+
+</html>

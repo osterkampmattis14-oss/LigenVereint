@@ -950,7 +950,7 @@ async function anmelden() {
     "Erfolgreich angemeldet! Dein Managerteam ist bereit.";
 }
 
-async function abmelden() {
+
   const { error } = await supabaseClient.auth.signOut();
 
   document.getElementById("auth-status").textContent =

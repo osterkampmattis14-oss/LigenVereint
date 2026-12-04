@@ -1320,7 +1320,6 @@ tmAnzeigen();
 <script>
 
 function showPage(id) {
-
   document.querySelectorAll('.page').forEach(
 
     page => page.classList.remove('active')
@@ -1335,6 +1334,20 @@ function showPage(id) {
 
 </script>
 
-</body> Rangliste
+<!-- Supabase Verbindung -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://ryhxtjsrdtvgbjacqpof.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_Z8DaPbkAJh_nmmSKdhVzIg_pYr1IMUY";
+
+  window.supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("LigenVereint: Supabase verbunden!");
+</script></body> 
 
 </html>

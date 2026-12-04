@@ -710,68 +710,31 @@ erstelleVereinsauswahl();
   <h2>Spieler kaufen</h2>
   <p>Hier kannst du Spieler für deinen Manager-Kader kaufen.</p>
 
-  <div id="transfermarkt-spieler">
-    <p>Noch keine Spieler auf dem Transfermarkt.</p>
-  </div>
+<div id="transfermarkt-spieler">
+  <p>Spieler werden geladen ...</p>
 </div>
 
-<div class="card">
-  <h2>Spieler zum Transfermarkt hinzufügen</h2>
-
-  <label>Spielername</label>
-  <input id="tm-name" type="text" placeholder="Spielername">
-
-  <label>Position</label>
-  <select id="tm-position">
-    <option value="Torwart">Torwart</option>
-    <option value="Abwehr">Abwehr</option>
-    <option value="Mittelfeld">Mittelfeld</option>
-    <option value="Sturm">Sturm</option>
-  </select>
-
-  <label>Preis in Euro</label>
-  <input id="tm-preis" type="number" min="1" placeholder="z. B. 5000">
-
-  <button onclick="tmSpielerHinzufuegen()">
-    Spieler hinzufügen
-  </button>
-</div>
-
-<div class="card">
-  <h2>Spieler verkaufen</h2>
-  <p>Die Verkaufsliste wird im nächsten Schritt mit deinem Kader verbunden.</p>
-</div>
+<p id="tm-status"></p>
 
 <script>
-let transfermarktSpieler = [];
+async function tmAnzeigen() {
+  const bereich = document.getElementById("transfermarkt-spieler");
+  const status = document.getElementById("tm-status");
 
-function tmSpielerHinzufuegen() {
-  const name = document.getElementById("tm-name").value.trim();
-  const position = document.getElementById("tm-position").value;
-  const preis = Number(document.getElementById("tm-preis").value);
+  bereich.innerHTML = "<p>Spieler werden geladen ...</p>";
 
-  if (!name || !Number.isFinite(preis) || preis <= 0) {
-    alert("Bitte gültige Spielerdaten eingeben.");
+  const { data: spieler, error } = await supabaseClient
+    .from("players")
+    .select("id, name, position, market_value")
+    .eq("on_market", true)
+    .order("name");
+
+  if (error) {
+    bereich.textContent = "Fehler: " + error.message;
     return;
   }
 
-  transfermarktSpieler.push({
-    id: Date.now(),
-    name: name,
-    position: position,
-    preis: preis
-  });
-
-  document.getElementById("tm-name").value = "";
-  document.getElementById("tm-preis").value = "";
-
-  tmAnzeigen();
-}
-
-function tmAnzeigen() {
-  const bereich = document.getElementById("transfermarkt-spieler");
-
-  if (transfermarktSpieler.length === 0) {
+  if (!spieler || spieler.length === 0) {
     bereich.innerHTML =
       "<p>Noch keine Spieler auf dem Transfermarkt.</p>";
     return;
@@ -779,7 +742,7 @@ function tmAnzeigen() {
 
   bereich.innerHTML = "";
 
-  transfermarktSpieler.forEach(spieler => {
+  spieler.forEach(spieler => {
     const karte = document.createElement("div");
     karte.className = "card";
 
@@ -791,30 +754,39 @@ function tmAnzeigen() {
 
     const preis = document.createElement("p");
     preis.textContent =
-      "Preis: " + spieler.preis.toLocaleString("de-DE") + " €";
+      "Preis: " +
+      Number(spieler.market_value).toLocaleString("de-DE") +
+      " €";
 
     const button = document.createElement("button");
     button.textContent = "Kaufen";
 
-    button.onclick = function() {
-      if (typeof Manager === "undefined" ||
-          typeof Manager.kaufen !== "function") {
-        alert("Die Verbindung zum Manager wurde nicht gefunden.");
+    button.onclick = async function() {
+      button.disabled = true;
+      status.textContent = "Kauf wird verarbeitet ...";
+
+      const { data: userData, error: userError } =
+        await supabaseClient.auth.getUser();
+
+      if (userError || !userData.user) {
+        status.textContent = "Bitte melde dich zuerst an.";
+        button.disabled = false;
         return;
       }
 
-      const erfolg = Manager.kaufen(
-        spieler.name,
-        spieler.position,
-        spieler.preis
+      const { error: kaufFehler } = await supabaseClient.rpc(
+        "buy_market_player",
+        { p_player_id: spieler.id }
       );
 
-      if (erfolg) {
-        transfermarktSpieler =
-          transfermarktSpieler.filter(p => p.id !== spieler.id);
-
-        tmAnzeigen();
+      if (kaufFehler) {
+        status.textContent = kaufFehler.message;
+        button.disabled = false;
+        return;
       }
+
+      status.textContent = spieler.name + " wurde gekauft!";
+      await tmAnzeigen();
     };
 
     karte.appendChild(titel);
@@ -827,6 +799,7 @@ function tmAnzeigen() {
 }
 
 tmAnzeigen();
+
 </script>
 
   </div>

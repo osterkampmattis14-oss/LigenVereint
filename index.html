@@ -717,6 +717,20 @@ erstelleVereinsauswahl();
 <p id="tm-status"></p>
 
 <script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://ryhxtjsrdtvgbjacqpof.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_Z8DaPbkAJh_nmmSKdhVzIg_pYr1IMUY";
+
+  window.supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("LigenVereint: Supabase verbunden!");
+</script>
 async function tmAnzeigen() {
   const bereich = document.getElementById("transfermarkt-spieler");
   const status = document.getElementById("tm-status");
@@ -860,20 +874,7 @@ function showPage(id) {
 </script>
 
 <!-- Supabase Verbindung -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-  const SUPABASE_URL = "https://ryhxtjsrdtvgbjacqpof.supabase.co";
-
-  const SUPABASE_KEY = "sb_publishable_Z8DaPbkAJh_nmmSKdhVzIg_pYr1IMUY";
-
-  window.supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  console.log("LigenVereint: Supabase verbunden!");
-</script>
 <script>
 async function registrieren() {
   const username = document.getElementById("auth-username").value.trim();

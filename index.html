@@ -4,6 +4,35 @@
 
 <head>
 
+<body>
+<div class="card" id="auth-bereich">
+  <h2>LigenVereint – Konto</h2>
+
+  <input
+    type="text"
+    id="auth-username"
+    placeholder="Benutzername"
+  >
+
+  <input
+    type="email"
+    id="auth-email"
+    placeholder="E-Mail-Adresse"
+  >
+
+  <input
+    type="password"
+    id="auth-passwort"
+    placeholder="Passwort"
+  >
+
+  <button onclick="registrieren()">Registrieren</button>
+  <button onclick="anmelden()">Anmelden</button>
+  <button onclick="abmelden()">Abmelden</button>
+
+  <p id="auth-status">Bitte anmelden oder registrieren.</p>
+</div>
+  
 <meta charset="UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -870,6 +899,90 @@ function showPage(id) {
   );
 
   console.log("LigenVereint: Supabase verbunden!");
-</script></body> 
+</script>
+<script>
+async function registrieren() {
+  const username = document.getElementById("auth-username").value.trim();
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-passwort").value;
+
+  if (!username || !email || !password) {
+    document.getElementById("auth-status").textContent =
+      "Bitte alle Felder ausfüllen.";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { username: username }
+    }
+  });
+
+  if (error) {
+    document.getElementById("auth-status").textContent = error.message;
+    return;
+  }
+
+  document.getElementById("auth-status").textContent =
+    "Registrierung erfolgreich! Falls nötig, bestätige deine E-Mail und melde dich anschließend an.";
+}
+
+async function anmelden() {
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-passwort").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    document.getElementById("auth-status").textContent = error.message;
+    return;
+  }
+
+  const user = data.user;
+
+  let { data: team, error: teamError } = await supabaseClient
+    .from("manager_teams")
+    .select("id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (teamError) {
+    document.getElementById("auth-status").textContent = teamError.message;
+    return;
+  }
+
+  if (!team) {
+    const { error: insertError } = await supabaseClient
+      .from("manager_teams")
+      .insert({
+        user_id: user.id,
+        name: "Mein Team",
+        budget: 50000
+      });
+
+    if (insertError) {
+      document.getElementById("auth-status").textContent =
+        "Team konnte nicht erstellt werden: " + insertError.message;
+      return;
+    }
+  }
+
+  document.getElementById("auth-status").textContent =
+    "Erfolgreich angemeldet! Dein Managerteam ist bereit.";
+}
+
+async function abmelden() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  document.getElementById("auth-status").textContent =
+    error ? error.message : "Du wurdest abgemeldet.";
+}
+</script>
+</body> 
 
 </html>

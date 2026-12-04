@@ -192,7 +192,7 @@ footer {
 
     <div class="stat">💰 Budget<br><b>50.000.€</b></div>
 
-    <div class="stat">👥 Spieler<br><b>0 / 25</b></div>
+    <div class="stat">👥 Spieler<br><b>0 / 22</b></div>
 
     <div class="stat">⭐ Punkte<br><b>0</b></div>
 
@@ -1135,7 +1135,7 @@ function kaufen(name, position, preis) {
 
     <p>Budget: <b>50.000. €</b></p>
 
-    <p>Spieler: <b>0 / 25</b></p>
+    <p>Spieler: <b>0 /22</b></p>
 
     <p>Aufstellung: <b>0 / 11</b></p>
 
@@ -1153,7 +1153,130 @@ function kaufen(name, position, preis) {
 
     <h2>Spielersuche</h2>
 
-    <p>Hier kannst du später Spieler kaufen und verkaufen.</p>
+    <h1>Transfermarkt</h1>
+
+<div class="card">
+  <h2>Spieler kaufen</h2>
+  <p>Hier kannst du Spieler für deinen Manager-Kader kaufen.</p>
+
+  <div id="transfermarkt-spieler">
+    <p>Noch keine Spieler auf dem Transfermarkt.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Spieler zum Transfermarkt hinzufügen</h2>
+
+  <label>Spielername</label>
+  <input id="tm-name" type="text" placeholder="Spielername">
+
+  <label>Position</label>
+  <select id="tm-position">
+    <option value="Torwart">Torwart</option>
+    <option value="Abwehr">Abwehr</option>
+    <option value="Mittelfeld">Mittelfeld</option>
+    <option value="Sturm">Sturm</option>
+  </select>
+
+  <label>Preis in Euro</label>
+  <input id="tm-preis" type="number" min="1" placeholder="z. B. 5000">
+
+  <button onclick="tmSpielerHinzufuegen()">
+    Spieler hinzufügen
+  </button>
+</div>
+
+<div class="card">
+  <h2>Spieler verkaufen</h2>
+  <p>Die Verkaufsliste wird im nächsten Schritt mit deinem Kader verbunden.</p>
+</div>
+
+<script>
+let transfermarktSpieler = [];
+
+function tmSpielerHinzufuegen() {
+  const name = document.getElementById("tm-name").value.trim();
+  const position = document.getElementById("tm-position").value;
+  const preis = Number(document.getElementById("tm-preis").value);
+
+  if (!name || !Number.isFinite(preis) || preis <= 0) {
+    alert("Bitte gültige Spielerdaten eingeben.");
+    return;
+  }
+
+  transfermarktSpieler.push({
+    id: Date.now(),
+    name: name,
+    position: position,
+    preis: preis
+  });
+
+  document.getElementById("tm-name").value = "";
+  document.getElementById("tm-preis").value = "";
+
+  tmAnzeigen();
+}
+
+function tmAnzeigen() {
+  const bereich = document.getElementById("transfermarkt-spieler");
+
+  if (transfermarktSpieler.length === 0) {
+    bereich.innerHTML =
+      "<p>Noch keine Spieler auf dem Transfermarkt.</p>";
+    return;
+  }
+
+  bereich.innerHTML = "";
+
+  transfermarktSpieler.forEach(spieler => {
+    const karte = document.createElement("div");
+    karte.className = "card";
+
+    const titel = document.createElement("h3");
+    titel.textContent = spieler.name;
+
+    const position = document.createElement("p");
+    position.textContent = "Position: " + spieler.position;
+
+    const preis = document.createElement("p");
+    preis.textContent =
+      "Preis: " + spieler.preis.toLocaleString("de-DE") + " €";
+
+    const button = document.createElement("button");
+    button.textContent = "Kaufen";
+
+    button.onclick = function() {
+      if (typeof Manager === "undefined" ||
+          typeof Manager.kaufen !== "function") {
+        alert("Die Verbindung zum Manager wurde nicht gefunden.");
+        return;
+      }
+
+      const erfolg = Manager.kaufen(
+        spieler.name,
+        spieler.position,
+        spieler.preis
+      );
+
+      if (erfolg) {
+        transfermarktSpieler =
+          transfermarktSpieler.filter(p => p.id !== spieler.id);
+
+        tmAnzeigen();
+      }
+    };
+
+    karte.appendChild(titel);
+    karte.appendChild(position);
+    karte.appendChild(preis);
+    karte.appendChild(button);
+
+    bereich.appendChild(karte);
+  });
+}
+
+tmAnzeigen();
+</script>
 
   </div>
 
@@ -1167,7 +1290,24 @@ function kaufen(name, position, preis) {
 
     <h2>Manager-Rangliste</h2>
 
-    <p>Hier werden später alle Managerteams nach Punkten sortiert.</p>
+    <h3>Manager-Rangliste</h3>
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Platz</th>
+        <th>Manager</th>
+        <th>Punkte</th>
+      </tr>
+    </thead>
+    <tbody id="ranglisten-tabelle">
+      <tr>
+        <td colspan="3">Noch keine Manager eingetragen.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
 
   </div>
 
